@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin, Search, Tag } from "lucide-react";
 import { categories } from "../../data/categories.js";
-import { cities } from "../../data/events.js";
+const cities = ["Islamabad", "Karachi", "Lahore", "Murree", "Rawalpindi"];
 import Button from "../ui/Button.jsx";
 
 function Field({ icon: Icon, label, children }) {
