@@ -1,17 +1,36 @@
 import { Routes, Route } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout.jsx";
+import ProtectedRoute from "./ProtectedRoute.jsx";
+import RoleRoute from "./RoleRoute.jsx";
 import Home from "../pages/Home.jsx";
 import Events from "../pages/Events.jsx";
 import EventDetail from "../pages/EventDetail.jsx";
+import Login from "../pages/Login.jsx";
+import Dashboard from "../pages/Dashboard.jsx";
+import Forbidden from "../pages/Forbidden.jsx";
 import NotFound from "../pages/NotFound.jsx";
 
 export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
+        {/* Sab ke liye */}
         <Route path="/" element={<Home />} />
         <Route path="/events" element={<Events />} />
         <Route path="/events/:id" element={<EventDetail />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/forbidden" element={<Forbidden />} />
+
+        {/* Sirf logged-in users */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+
+          {/* Sirf admin (test ke liye temporary) */}
+          <Route element={<RoleRoute roles={["admin"]} />}>
+            <Route path="/admin" element={<Dashboard />} />
+          </Route>
+        </Route>
+
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
