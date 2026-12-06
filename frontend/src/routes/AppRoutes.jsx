@@ -6,6 +6,10 @@ import Home from "../pages/Home.jsx";
 import Events from "../pages/Events.jsx";
 import EventDetail from "../pages/EventDetail.jsx";
 import Login from "../pages/Login.jsx";
+import Register from "../pages/Register.jsx";
+import ForgotPassword from "../pages/ForgotPassword.jsx";
+import ResetPassword from "../pages/ResetPassword.jsx";
+import Profile from "../pages/Profile.jsx";
 import Dashboard from "../pages/Dashboard.jsx";
 import Forbidden from "../pages/Forbidden.jsx";
 import NotFound from "../pages/NotFound.jsx";
@@ -19,13 +23,17 @@ export default function AppRoutes() {
         <Route path="/events" element={<Events />} />
         <Route path="/events/:id" element={<EventDetail />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
         <Route path="/forbidden" element={<Forbidden />} />
 
         {/* Sirf logged-in users */}
         <Route element={<ProtectedRoute />}>
+          <Route path="/profile" element={<Profile />} />
           <Route path="/dashboard" element={<Dashboard />} />
 
-          {/* Sirf admin (test ke liye temporary) */}
+          {/* Sirf admin (abhi temporary page) */}
           <Route element={<RoleRoute roles={["admin"]} />}>
             <Route path="/admin" element={<Dashboard />} />
           </Route>

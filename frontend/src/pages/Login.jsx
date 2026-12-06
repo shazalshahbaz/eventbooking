@@ -1,43 +1,84 @@
 import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import Container from "../components/ui/Container.jsx";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Loader2, Lock, Mail } from "lucide-react";
+import AuthLayout from "../components/auth/AuthLayout.jsx";
+import FormField from "../components/ui/FormField.jsx";
 import Button from "../components/ui/Button.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { fieldErrorsFromApi, rules, validate } from "../utils/validators.js";
+
+const schema = { email: rules.email, password: rules.required("Password") };
 
 export default function Login() {
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [values, setValues] = useState({ email: "", password: "" });
+  const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const from = location.state?.from?.pathname || "/dashboard";
+  const from = location.state?.from?.pathname || "/";
   if (isAuthenticated) return <Navigate to={from} replace />;
+
+  const set = (field) => (e) => {
+    setValues((v) => ({ ...v, [field]: e.target.value }));
+    setErrors((er) => ({ ...er, [field]: "" }));
+  };
 
   const submit = async (e) => {
     e.preventDefault();
-    setError("");
+    setFormError("");
+    const found = validate(schema, values);
+    setErrors(found);
+    if (Object.keys(found).length) return;
+
+    setSubmitting(true);
     try {
-      await login({ email, password });
+      await login({ email: values.email.trim(), password: values.password });
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err.message);
+      setErrors(fieldErrorsFromApi(err));
+      setFormError(err.status === 422 ? "" : err.message);
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const input =
-    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-white/20 dark:bg-navy-900 dark:text-white";
-
   return (
-    <Container className="py-16">
-      <form onSubmit={submit} className="mx-auto max-w-sm space-y-4">
-        <h1 className="text-2xl font-extrabold text-navy-900 dark:text-white">Login (temporary)</h1>
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-        <input className={input} type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input className={input} type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <Button type="submit" className="w-full">Login</Button>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Log in to book tickets and manage your account."
+      footer={
+        <>
+          New to Eventify?{" "}
+          <Link to="/register" className="font-semibold text-brand-600 hover:underline dark:text-brand-400">
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={submit} noValidate className="space-y-4">
+        {formError && (
+          <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
+            {formError}
+          </p>
+        )}
+        <FormField id="email" label="Email" type="email" icon={Mail} autoComplete="email"
+          placeholder="you@example.com" value={values.email} onChange={set("email")} error={errors.email} />
+        <FormField id="password" label="Password" type="password" icon={Lock} autoComplete="current-password"
+          placeholder="Your password" value={values.password} onChange={set("password")} error={errors.password} />
+
+        <div className="text-right">
+          <Link to="/forgot-password" className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400">
+            Forgot password?
+          </Link>
+        </div>
+
+        <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+          {submitting ? <><Loader2 size={18} className="animate-spin" /> Logging in...</> : "Log in"}
+        </Button>
       </form>
-    </Container>
+    </AuthLayout>
   );
 }
