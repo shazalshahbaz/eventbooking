@@ -2,6 +2,7 @@ import crypto from "crypto";
 import Event from "../models/Event.js";
 import Booking from "../models/Booking.js";
 import ApiError from "../utils/ApiError.js";
+import { cancelIntentQuietly, refundPayment } from "./payment.service.js";
 import { holdTickets, releaseTickets } from "./inventory.service.js";
 
 export const HOLD_MINUTES = 15;
@@ -75,8 +76,8 @@ export const cancelBooking = async (booking) => {
   if (!["pending", "confirmed"].includes(booking.status)) {
     throw new ApiError(400, `A ${booking.status} booking cannot be cancelled`);
   }
+  const wasStatus = booking.status;
 
-  // Status atomically badlo: do cancel ek saath aayein to tickets do baar wapas na hon
   const updated = await Booking.findOneAndUpdate(
     { _id: booking._id, status: { $in: ["pending", "confirmed"] } },
     { $set: { status: "cancelled", cancelledAt: new Date() } },
@@ -85,22 +86,26 @@ export const cancelBooking = async (booking) => {
   if (!updated) throw new ApiError(409, "Booking was already updated");
 
   await releaseTickets(updated.event, updated.ticketId, updated.quantity);
-  return updated;
+
+  if (wasStatus === "pending") await cancelIntentQuietly(updated);
+  else if (updated.payment?.status === "succeeded") await refundPayment(updated); // paid booking: refund
+
+  return Booking.findById(updated._id);
 };
 
-// Expire hui pending bookings: status badlo aur tickets wapas
 export const expirePendingBookings = async () => {
   const stale = await Booking.find({ status: "pending", holdExpiresAt: { $lt: new Date() } }).limit(100);
   let count = 0;
 
   for (const b of stale) {
     const done = await Booking.findOneAndUpdate(
-      { _id: b._id, status: "pending" }, // is beech payment ho gayi to chhoo mat
+      { _id: b._id, status: "pending" },
       { $set: { status: "expired" } },
       { new: true }
     );
     if (done) {
       await releaseTickets(done.event, done.ticketId, done.quantity);
+      await cancelIntentQuietly(done);
       count += 1;
     }
   }

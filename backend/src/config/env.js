@@ -25,6 +25,7 @@ export const env = {
   clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || "",
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",
+  stripeCurrency: (process.env.STRIPE_CURRENCY || "pkr").toLowerCase(),
   jwtAccessSecret: process.env.JWT_ACCESS_SECRET,
   jwtRefreshSecret: process.env.JWT_REFRESH_SECRET,
   jwtAccessExpires: process.env.JWT_ACCESS_EXPIRES || "15m",

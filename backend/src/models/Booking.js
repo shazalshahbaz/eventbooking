@@ -24,9 +24,11 @@ const bookingSchema = new mongoose.Schema(
     idempotencyKey: { type: String, required: true },
     reference: { type: String, unique: true }, // jaise EVT-8K3M2Q
     // 6B mein Stripe yahan judega
-    payment: {
+       payment: {
       intentId: String,
       status: { type: String, default: "none" },
+      failureMessage: String,
+      refundId: String,
     },
     confirmedAt: Date,
     cancelledAt: Date,
