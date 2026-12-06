@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@stripe/react-stripe-js": "^8.0.0",
+    "@stripe/stripe-js": "^10.5.0",
     "@tailwindcss/vite": "^4.3.5",
     "axios": "^1.22.0",
     "framer-motion": "^15.0.1",
