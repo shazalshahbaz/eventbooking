@@ -66,6 +66,9 @@ function UserMenu({ user, onLogout }) {
             <p className="truncate text-sm font-bold text-navy-900 dark:text-white">{user.name}</p>
             <p className="truncate text-xs capitalize text-slate-500 dark:text-slate-400">{user.role}</p>
           </div>
+          <Link to="/my-bookings" role="menuitem" onClick={() => setOpen(false)} className={`${item} mt-1`}>
+            <Ticket size={16} aria-hidden="true" /> My bookings
+          </Link>
           <Link to="/profile" role="menuitem" onClick={() => setOpen(false)} className={`${item} mt-1`}>
             <User size={16} aria-hidden="true" /> My profile
           </Link>

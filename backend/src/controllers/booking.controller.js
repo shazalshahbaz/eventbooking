@@ -4,9 +4,11 @@ import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { cancelBooking, createBooking } from "../services/booking.service.js";
 
-// Sirf apni booking: dusre ki ho to "not found" (wajood bhi na batao)
+const EVENT_FIELDS = "title startDate endDate venue city category tickets";
+
+// Sirf apni booking: dusre ki ho to "not found"
 const findOwn = async (id, userId) => {
-  const booking = await Booking.findOne({ _id: id, user: userId });
+  const booking = await Booking.findOne({ _id: id, user: userId }).populate("event", EVENT_FIELDS);
   if (!booking) throw new ApiError(404, "Booking not found");
   return booking;
 };
@@ -32,7 +34,10 @@ export const create = asyncHandler(async (req, res) => {
 
 // GET /api/bookings/my
 export const myBookings = asyncHandler(async (req, res) => {
-  const bookings = await Booking.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(100);
+  const bookings = await Booking.find({ user: req.user._id })
+    .populate("event", EVENT_FIELDS)
+    .sort({ createdAt: -1 })
+    .limit(100);
   res.status(200).json(new ApiResponse(200, "Bookings fetched", { bookings }));
 });
 
@@ -45,6 +50,7 @@ export const getOne = asyncHandler(async (req, res) => {
 // POST /api/bookings/:id/cancel
 export const cancel = asyncHandler(async (req, res) => {
   const booking = await findOwn(req.params.id, req.user._id);
-  const updated = await cancelBooking(booking);
-  res.status(200).json(new ApiResponse(200, "Booking cancelled", { booking: updated }));
+  await cancelBooking(booking);
+  const fresh = await findOwn(req.params.id, req.user._id);
+  res.status(200).json(new ApiResponse(200, "Booking cancelled", { booking: fresh }));
 });

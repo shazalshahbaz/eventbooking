@@ -14,6 +14,8 @@ import Dashboard from "../pages/Dashboard.jsx";
 import Forbidden from "../pages/Forbidden.jsx";
 import NotFound from "../pages/NotFound.jsx";
 import Checkout from "../pages/Checkout.jsx";
+import MyBookings from "../pages/MyBookings.jsx";
+import PayBooking from "../pages/PayBooking.jsx";
 import BookingConfirmation from "../pages/BookingConfirmation.jsx";
 
 export default function AppRoutes() {
@@ -34,6 +36,8 @@ export default function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<Profile />} />
           <Route path="/checkout" element={<Checkout />} />
+          <Route path="/my-bookings" element={<MyBookings />} />
+          <Route path="/booking/:id/pay" element={<PayBooking />} />
           <Route path="/booking/:id/confirmation" element={<BookingConfirmation />} />
           <Route path="/dashboard" element={<Dashboard />} />
 
