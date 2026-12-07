@@ -18,7 +18,8 @@ export default function Login() {
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const from = location.state?.from?.pathname || "/";
+    const fromLoc = location.state?.from;
+  const from = fromLoc ? `${fromLoc.pathname}${fromLoc.search || ""}${fromLoc.hash || ""}` : "/";
   if (isAuthenticated) return <Navigate to={from} replace />;
 
   const set = (field) => (e) => {

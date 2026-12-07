@@ -92,7 +92,7 @@ export default function EventDetail() {
         </div>
 
         <aside className="lg:sticky lg:top-24">
-          <TicketSelector tickets={event.tickets} soldOut={event.soldOut} />
+          <TicketSelector tickets={event.tickets} soldOut={event.soldOut} eventId={event._id} />
         </aside>
       </Container>
 

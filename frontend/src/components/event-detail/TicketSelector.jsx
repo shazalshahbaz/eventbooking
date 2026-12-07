@@ -1,16 +1,26 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Minus, Plus, Ticket } from "lucide-react";
 import Button from "../ui/Button.jsx";
 import { formatPrice } from "../../utils/format.js";
 
 const MAX_PER_ORDER = 10;
 
-export default function TicketSelector({ tickets, soldOut }) {
+export default function TicketSelector({ tickets, soldOut, eventId }) {
   const [qty, setQty] = useState({}); // { ticketId: number }
 
-  const change = (ticket, step) => {
+    const navigate = useNavigate();
+
+  const goToCheckout = () => {
+    // Ek booking mein ek hi ticket type: jis ki quantity chuni ho wohi
+    const chosen = tickets.find((t) => (qty[t._id] || 0) > 0);
+    if (!chosen) return;
+    navigate(`/checkout?event=${eventId}&ticket=${chosen._id}&qty=${qty[chosen._id]}`);
+  };
+
+    const change = (ticket, step) => {
     const limit = Math.min(ticket.available, MAX_PER_ORDER);
-    setQty((q) => ({ ...q, [ticket._id]: Math.min(Math.max((q[ticket._id] || 0) + step, 0), limit) }));
+    setQty((q) => ({ [ticket._id]: Math.min(Math.max((q[ticket._id] || 0) + step, 0), limit) }));
   };
 
   const totalCount = Object.values(qty).reduce((a, b) => a + b, 0);
@@ -97,7 +107,7 @@ export default function TicketSelector({ tickets, soldOut }) {
         size="lg"
         className="mt-5 w-full"
         disabled={soldOut || totalCount === 0}
-        onClick={() => alert("Booking and payment will be built in the next phase!")}
+        onClick={goToCheckout}
       >
         {soldOut ? "Sold out" : totalCount === 0 ? "Select tickets" : "Continue to booking"}
       </Button>

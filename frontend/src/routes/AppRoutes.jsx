@@ -13,6 +13,8 @@ import Profile from "../pages/Profile.jsx";
 import Dashboard from "../pages/Dashboard.jsx";
 import Forbidden from "../pages/Forbidden.jsx";
 import NotFound from "../pages/NotFound.jsx";
+import Checkout from "../pages/Checkout.jsx";
+import BookingConfirmation from "../pages/BookingConfirmation.jsx";
 
 export default function AppRoutes() {
   return (
@@ -31,6 +33,8 @@ export default function AppRoutes() {
         {/* Sirf logged-in users */}
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<Profile />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/booking/:id/confirmation" element={<BookingConfirmation />} />
           <Route path="/dashboard" element={<Dashboard />} />
 
           {/* Sirf admin (abhi temporary page) */}
