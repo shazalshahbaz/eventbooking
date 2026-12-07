@@ -13,6 +13,7 @@ export const createBooking = async ({ user, eventId, ticketId, quantity, attende
   // 1. Duplicate: wahi key pehle use hui to purani booking wapas
   const existing = await Booking.findOne({ user: user._id, idempotencyKey });
   if (existing) return { booking: existing, duplicate: true };
+  if (event.status !== "published") throw new ApiError(400, "This event is not open for booking");
 
   // 2. Event aur ticket (qeemat database se, frontend se nahi)
   const event = await Event.findById(eventId);

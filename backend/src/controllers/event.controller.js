@@ -34,7 +34,7 @@ export const getEvents = asyncHandler(async (req, res) => {
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
   const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 9, 1), 50);
 
-  const filter = {};
+    const filter = { status: "published" };
 
   // Date: by default sirf aane wale events
   filter.startDate = { $gte: dateFrom ? parseDate(dateFrom, "dateFrom") : new Date() };
@@ -77,7 +77,7 @@ export const getEvents = asyncHandler(async (req, res) => {
 
 // GET /api/events/filters  (filter panel ke options)
 export const getFilterOptions = asyncHandler(async (req, res) => {
-  const upcoming = { startDate: { $gte: new Date() } };
+  const upcoming = { status: "published", startDate: { $gte: new Date() } };
 
   const [cities, categories, price] = await Promise.all([
     Event.distinct("city", upcoming),
@@ -103,7 +103,7 @@ export const getFilterOptions = asyncHandler(async (req, res) => {
 
 // GET /api/events/:id
 export const getEventById = asyncHandler(async (req, res) => {
-  const event = await Event.findById(req.params.id);
+  const event = await Event.findOne({ _id: req.params.id, status: "published" });
   if (!event) throw new ApiError(404, "Event not found");
   res.status(200).json(new ApiResponse(200, "Event fetched", { event }));
 });
@@ -113,8 +113,9 @@ export const getRelatedEvents = asyncHandler(async (req, res) => {
   const event = await Event.findById(req.params.id);
   if (!event) throw new ApiError(404, "Event not found");
 
-  const related = await Event.find({
+    const related = await Event.find({
     _id: { $ne: event._id },
+    status: "published",
     startDate: { $gte: new Date() },
     $or: [{ category: event.category }, { city: event.city }],
   })

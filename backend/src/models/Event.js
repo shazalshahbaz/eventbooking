@@ -5,6 +5,10 @@ export const CATEGORIES = [
   "food", "sports", "wellness", "education",
 ];
 
+export const EVENT_STATUS = ["draft", "published", "cancelled"];
+
+
+
 // Ticket type (Standard, VIP...) event ke andar hi save hoti hai
 const ticketSchema = new mongoose.Schema(
   {
@@ -22,8 +26,12 @@ ticketSchema.virtual("available").get(function () {
   return Math.max(this.capacity - this.sold, 0);
 });
 
+
 const eventSchema = new mongoose.Schema(
   {
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    status: { type: String, enum: EVENT_STATUS, default: "draft", index: true },
+
     title: { type: String, required: [true, "Title is required"], trim: true },
     description: { type: String, required: true, trim: true },
     category: { type: String, required: true, enum: CATEGORIES },
@@ -60,7 +68,7 @@ eventSchema.pre("validate", function () {
 });
 
 eventSchema.virtual("ticketsLeft").get(function () {
-  return this.tickets.reduce((sum, t) => sum + Math.max(t.capacity - t.sold, 0), 0);
+  return (this.tickets || []).reduce((sum, t) => sum + Math.max(t.capacity - t.sold, 0), 0);
 });
 
 eventSchema.virtual("soldOut").get(function () {
@@ -71,5 +79,6 @@ eventSchema.virtual("soldOut").get(function () {
 eventSchema.index({ category: 1, city: 1, startDate: 1 });
 eventSchema.index({ attendees: -1 });
 eventSchema.index({ startingPrice: 1 });
+eventSchema.index({ status: 1, startDate: 1 });
 
 export default mongoose.model("Event", eventSchema);

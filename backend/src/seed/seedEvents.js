@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import { connectDB } from "../config/db.js";
 import Event from "../models/Event.js";
+import User from "../models/User.js";
+import crypto from "crypto";
 
 const organizers = [
   { name: "Lahore Arts Collective", bio: "A community of artists and curators bringing culture to the city since 2014.", verified: true, eventsHosted: 48, email: "hello@lahorearts.example" },
@@ -75,30 +77,45 @@ const rows = [
   ["Mental Health Awareness Walk", "wellness", "Islamabad", "Margalla Hills Trailhead", 14, 8, 0, 500, 0.5, 640, 4.7, false, 5, "A friendly community walk to start honest conversations about mental health."],
 ];
 
-const events = rows.map(
-  ([title, category, city, venue, days, hour, price, capacity, soldPct, attendees, rating, featured, org, description]) => ({
-    title,
-    description,
-    category,
-    city,
-    venue,
-    startDate: at(days, hour),
-    endDate: at(days, hour + 3),
-    tickets: makeTickets(price, capacity, soldPct),
-    organizer: organizers[org],
-    highlights: highlightsByCategory[category],
-    gallery,
-    attendees,
-    rating,
-    featured,
-  })
-);
+const buildEvents = (ownerId) =>
+  rows.map(
+    ([title, category, city, venue, days, hour, price, capacity, soldPct, attendees, rating, featured, org, description]) => ({
+      owner: ownerId,
+      status: "published",
+      title,
+      description,
+      category,
+      city,
+      venue,
+      startDate: at(days, hour),
+      endDate: at(days, hour + 3),
+      tickets: makeTickets(price, capacity, soldPct),
+      organizer: organizers[org],
+      highlights: highlightsByCategory[category],
+      gallery,
+      attendees,
+      rating,
+      featured,
+    })
+  );
 
 const seed = async () => {
   await connectDB();
-  await Event.deleteMany({}); // purane events saaf, phir naye
-  await Event.create(events);
-  console.log(`Seeded ${events.length} events`);
+
+  // Demo organizer: purane events isi ke naam
+  let demo = await User.findOne({ email: "demo.organizer@eventify.test" });
+  if (!demo) {
+    demo = await User.create({
+      name: "Demo Organizer",
+      email: "demo.organizer@eventify.test",
+      password: crypto.randomBytes(24).toString("hex"), // koi login nahi kar sakta
+      role: "organizer",
+    });
+  }
+
+  await Event.deleteMany({ owner: demo._id }); // sirf demo ke events saaf; doosre organizers ke nahi
+  await Event.create(buildEvents(demo._id));
+  console.log(`Seeded ${rows.length} events for ${demo.email}`);
   await mongoose.connection.close();
 };
 
