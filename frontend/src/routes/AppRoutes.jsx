@@ -16,6 +16,9 @@ import NotFound from "../pages/NotFound.jsx";
 import Checkout from "../pages/Checkout.jsx";
 import MyBookings from "../pages/MyBookings.jsx";
 import PayBooking from "../pages/PayBooking.jsx";
+import OrganizerLayout from "../layouts/OrganizerLayout.jsx";
+import Overview from "../pages/organizer/Overview.jsx";
+import MyEvents from "../pages/organizer/MyEvents.jsx";
 import BookingConfirmation from "../pages/BookingConfirmation.jsx";
 
 export default function AppRoutes() {
@@ -40,6 +43,13 @@ export default function AppRoutes() {
           <Route path="/booking/:id/pay" element={<PayBooking />} />
           <Route path="/booking/:id/confirmation" element={<BookingConfirmation />} />
           <Route path="/dashboard" element={<Dashboard />} />
+
+          <Route element={<RoleRoute roles={["organizer", "admin"]} />}>
+            <Route path="/organizer" element={<OrganizerLayout />}>
+              <Route index element={<Overview />} />
+              <Route path="events" element={<MyEvents />} />
+            </Route>
+          </Route>
 
           {/* Sirf admin (abhi temporary page) */}
           <Route element={<RoleRoute roles={["admin"]} />}>

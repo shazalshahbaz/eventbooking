@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, Menu, ShieldCheck, User, X } from "lucide-react";
-import Container from "../ui/Container.jsx";
+import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, Menu, ShieldCheck, Ticket, User, X } from "lucide-react";import Container from "../ui/Container.jsx";
 import Button from "../ui/Button.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -75,6 +74,11 @@ function UserMenu({ user, onLogout }) {
           <Link to="/dashboard" role="menuitem" onClick={() => setOpen(false)} className={item}>
             <LayoutDashboard size={16} aria-hidden="true" /> Dashboard
           </Link>
+          {(user.role === "organizer" || user.role === "admin") && (
+            <Link to="/organizer" role="menuitem" onClick={() => setOpen(false)} className={item}>
+              <LayoutDashboard size={16} aria-hidden="true" /> Organizer dashboard
+            </Link>
+          )}
           {user.role === "admin" && (
             <Link to="/admin" role="menuitem" onClick={() => setOpen(false)} className={item}>
               <ShieldCheck size={16} aria-hidden="true" /> Admin
@@ -104,8 +108,8 @@ export default function Navbar() {
   }, []);
 
   const handleLogout = async () => {
+    navigate("/", { replace: true });
     await logout();
-    navigate("/");
   };
 
   const linkClass = ({ isActive }) =>
