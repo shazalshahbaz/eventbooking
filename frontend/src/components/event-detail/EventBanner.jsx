@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, CalendarDays, Clock, MapPin, Star, Users } from "lucide-react";
 import Container from "../ui/Container.jsx";
 import { categoryMap } from "../../data/categories.js";
+import { assetUrl } from "../../utils/assets.js";
 import { formatCompact, formatLongDate, formatTime } from "../../utils/format.js";
 
 export default function EventBanner({ event }) {
@@ -11,8 +12,10 @@ export default function EventBanner({ event }) {
 
   return (
     <section className={`relative isolate overflow-hidden bg-gradient-to-br ${category.gradient} text-white`}>
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-navy-950/45" />
-      <Icon
+      {event.bannerUrl && (
+        <img src={assetUrl(event.bannerUrl)} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+      )}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-navy-950/55" />      <Icon
         aria-hidden="true"
         size={320}
         strokeWidth={1}

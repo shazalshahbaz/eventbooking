@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarDays, Heart, MapPin, Star, Users } from "lucide-react";
 import { categoryMap } from "../../data/categories.js";
+import { assetUrl } from "../../utils/assets.js";
 import { formatCompact, formatDate, formatFromPrice } from "../../utils/format.js";
 
 export default function EventCard({ event }) {
@@ -15,12 +16,24 @@ export default function EventCard({ event }) {
       <div
         className={`relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br ${category.gradient}`}
       >
-        <Icon
-          size={96}
-          strokeWidth={1.25}
-          aria-hidden="true"
-          className="text-white/25 transition duration-500 group-hover:rotate-6 group-hover:scale-110"
-        />
+        {event.bannerUrl ? (
+          <>
+            <img
+              src={assetUrl(event.bannerUrl)}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+          </>
+        ) : (
+          <Icon
+            size={96}
+            strokeWidth={1.25}
+            aria-hidden="true"
+            className="text-white/25 transition duration-500 group-hover:rotate-6 group-hover:scale-110"
+          />
+        )}
         <span className="absolute left-4 top-4 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
           {category.name}
         </span>

@@ -19,6 +19,8 @@ import PayBooking from "../pages/PayBooking.jsx";
 import OrganizerLayout from "../layouts/OrganizerLayout.jsx";
 import Overview from "../pages/organizer/Overview.jsx";
 import MyEvents from "../pages/organizer/MyEvents.jsx";
+import EventForm from "../pages/organizer/EventForm.jsx";
+import Attendees from "../pages/organizer/Attendees.jsx";
 import BookingConfirmation from "../pages/BookingConfirmation.jsx";
 
 export default function AppRoutes() {
@@ -48,6 +50,9 @@ export default function AppRoutes() {
             <Route path="/organizer" element={<OrganizerLayout />}>
               <Route index element={<Overview />} />
               <Route path="events" element={<MyEvents />} />
+              <Route path="events/new" element={<EventForm />} />
+              <Route path="events/:id/edit" element={<EventForm />} />
+              <Route path="events/:id/attendees" element={<Attendees />} />
             </Route>
           </Route>
 

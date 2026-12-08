@@ -2,7 +2,16 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Button from "./Button.jsx";
 
-export default function ConfirmDialog({ open, title, text, confirmLabel = "Confirm", busy, onConfirm, onClose }) {
+export default function ConfirmDialog({
+  open,
+  title,
+  text,
+  confirmLabel = "Confirm",
+  cancelLabel = "Keep booking",
+  busy,
+  onConfirm,
+  onClose,
+}) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === "Escape" && !busy && onClose();
@@ -33,9 +42,9 @@ export default function ConfirmDialog({ open, title, text, confirmLabel = "Confi
             <h2 id="confirm-title" className="text-lg font-extrabold text-navy-900 dark:text-white">{title}</h2>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{text}</p>
             <div className="mt-6 flex justify-end gap-3">
-              <Button variant="ghost" onClick={onClose} disabled={busy}>Keep booking</Button>
+              <Button variant="ghost" onClick={onClose} disabled={busy}>{cancelLabel}</Button>
               <Button onClick={onConfirm} disabled={busy} className="!bg-red-600 !bg-none hover:!bg-red-700">
-                {busy ? "Cancelling..." : confirmLabel}
+                {busy ? "Please wait..." : confirmLabel}
               </Button>
             </div>
           </motion.div>

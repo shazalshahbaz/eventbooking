@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import Skeleton from "../../components/ui/Skeleton.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 import ErrorState from "../../components/ui/ErrorState.jsx";
@@ -63,7 +63,10 @@ export default function MyEvents() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-3xl font-extrabold tracking-tight text-navy-900 dark:text-white">My events</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-extrabold tracking-tight text-navy-900 dark:text-white">My events</h1>
+        <Button to="/organizer/events/new"><Plus size={16} aria-hidden="true" /> New event</Button>
+      </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div role="tablist" aria-label="Status filter" className="flex gap-2 overflow-x-auto">
@@ -95,7 +98,7 @@ export default function MyEvents() {
           {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}
         </div>
       ) : data.events.length === 0 ? (
-        <EmptyState title="No events here" text="Events you create will appear here. The create form arrives in the next step." />
+        <EmptyState title="No events here" text="Click New event to create your first one." />
       ) : (
         <>
           <ul className="space-y-3">
@@ -115,6 +118,8 @@ export default function MyEvents() {
                   <EventStatusBadge status={e.status} />
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
+                  {e.status !== "cancelled" && <Button to={`/organizer/events/${e._id}/edit`} variant="outline">Edit</Button>}
+                  <Button to={`/organizer/events/${e._id}/attendees`} variant="ghost">Attendees</Button>
                   {e.status === "draft" && <Button variant="outline" onClick={() => run("published", e)} disabled={busy}>Publish</Button>}
                   {e.status === "published" && e.ticketsSold === 0 && (
                     <Button variant="ghost" onClick={() => run("draft", e)} disabled={busy}>Unpublish</Button>
@@ -136,6 +141,7 @@ export default function MyEvents() {
         title={dialog?.title}
         text={dialog?.text}
         confirmLabel={dialog?.label}
+        cancelLabel="No, go back"
         busy={busy}
         onConfirm={() => run(action.type, action.event)}
         onClose={() => setAction(null)}
