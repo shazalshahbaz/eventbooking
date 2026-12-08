@@ -52,7 +52,8 @@ const eventSchema = new mongoose.Schema(
       email: String,
     },
     highlights: [String],
-    gallery: [String], // abhi sirf captions, tiles frontend banayega
+    gallery: [String],
+    bannerUrl: { type: String, default: "" }, // abhi sirf captions, tiles frontend banayega
     attendees: { type: Number, default: 0, min: 0 }, // popularity
     rating: { type: Number, default: 0, min: 0, max: 5 },
     featured: { type: Boolean, default: false },

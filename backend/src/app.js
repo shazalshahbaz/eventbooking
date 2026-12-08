@@ -7,6 +7,7 @@ import { env } from "./config/env.js";
 import routes from "./routes/index.js";
 import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorHandler.js";
+import path from "path";
 import { stripeWebhook } from "./controllers/payment.controller.js";
 
 const app = express();
@@ -22,6 +23,16 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 if (env.nodeEnv === "development") app.use(morgan("dev"));
 
+// Uploaded images; nosniff ke saath, sirf images
+app.use(
+  "/uploads",
+  (req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin"); // frontend (5173) dikha sake
+    next();
+  },
+  express.static(path.resolve("uploads"), { index: false, dotfiles: "deny" })
+);
 app.use("/api", routes);
 
 app.use(notFound);

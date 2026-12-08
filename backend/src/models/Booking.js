@@ -31,6 +31,7 @@ const bookingSchema = new mongoose.Schema(
       refundId: String,
     },
     confirmedAt: Date,
+    checkedInAt: Date,
     cancelledAt: Date,
   },
   { timestamps: true }
