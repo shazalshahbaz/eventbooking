@@ -3,7 +3,6 @@ import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { verifyAccessToken } from "../utils/tokens.js";
 
-// Sirf logged-in users
 export const protect = asyncHandler(async (req, res, next) => {
   const header = req.headers.authorization;
   if (!header?.startsWith("Bearer ")) {
@@ -19,13 +18,12 @@ export const protect = asyncHandler(async (req, res, next) => {
 
   const user = await User.findById(payload.sub);
   if (!user) throw new ApiError(401, "This account no longer exists");
+  if (user.status === "suspended") throw new ApiError(403, "Your account has been suspended");
 
   req.user = user;
   next();
 });
 
-// Sirf kuch roles: router.get("/", protect, authorize("admin"), handler)
-// 401 = "aap kaun hain?", 403 = "aap ko ijazat nahi"
 export const authorize =
   (...roles) =>
   (req, res, next) => {
@@ -34,3 +32,6 @@ export const authorize =
     }
     next();
   };
+
+// Admin ke saare routes: login + admin role
+export const adminOnly = [protect, authorize("admin")];

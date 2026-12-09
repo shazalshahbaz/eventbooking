@@ -76,6 +76,7 @@ export const login = asyncHandler(async (req, res) => {
 
   // Dono surat mein ek hi message: hacker ko pata na chale email sahi tha ya password
   if (!user || !valid) throw new ApiError(401, "Invalid email or password");
+  if (user.status === "suspended") throw new ApiError(403, "Your account has been suspended");
 
   const accessToken = await startSession(user, res);
   res.status(200).json(new ApiResponse(200, "Logged in", { user, accessToken }));
@@ -107,7 +108,10 @@ export const refresh = asyncHandler(async (req, res) => {
     clearRefreshCookie(res);
     throw new ApiError(401, "Session is no longer valid. Please log in again");
   }
-
+  if (user.status === "suspended") {
+    clearRefreshCookie(res);
+    throw new ApiError(403, "Your account has been suspended");
+  }
   const accessToken = await startSession(user, res, hash);
   res.status(200).json(new ApiResponse(200, "Token refreshed", { user, accessToken }));
 });

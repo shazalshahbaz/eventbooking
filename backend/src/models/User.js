@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
 export const ROLES = ["customer", "organizer", "admin"];
+export const USER_STATUS = ["active", "suspended"];
 
 const sessionSchema = new mongoose.Schema(
   {
@@ -14,13 +15,7 @@ const sessionSchema = new mongoose.Schema(
 
 const userSchema = new mongoose.Schema(
   {
-    name: {
-      type: String,
-      required: [true, "Name is required"],
-      trim: true,
-      minlength: 2,
-      maxlength: 60,
-    },
+    name: { type: String, required: [true, "Name is required"], trim: true, minlength: 2, maxlength: 60 },
     email: {
       type: String,
       required: [true, "Email is required"],
@@ -32,6 +27,9 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, trim: true, default: "" },
     password: { type: String, required: true, minlength: 8, select: false },
     role: { type: String, enum: ROLES, default: "customer" },
+    status: { type: String, enum: USER_STATUS, default: "active", index: true },
+    suspendedReason: { type: String, default: "" },
+    organizerVerified: { type: Boolean, default: false },
     refreshTokens: { type: [sessionSchema], default: [], select: false },
     passwordResetToken: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },
