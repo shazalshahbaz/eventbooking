@@ -29,8 +29,10 @@ const bookingSchema = new mongoose.Schema(
       status: { type: String, default: "none" },
       failureMessage: String,
       refundId: String,
+      refundAttempts: { type: Number, default: 0 },
     },
     confirmedAt: Date,
+    cancelReason: String, // "event_cancelled" jab organizer ne event cancel kiya
     checkedInAt: Date,
     cancelledAt: Date,
   },

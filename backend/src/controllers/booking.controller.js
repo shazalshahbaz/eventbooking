@@ -39,6 +39,7 @@ export const myBookings = asyncHandler(async (req, res) => {
     .sort({ createdAt: -1 })
     .limit(100);
   res.status(200).json(new ApiResponse(200, "Bookings fetched", { bookings }));
+  const EVENT_FIELDS = "title startDate endDate venue city category status tickets";
 });
 
 // GET /api/bookings/:id

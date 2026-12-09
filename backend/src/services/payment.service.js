@@ -51,14 +51,35 @@ export const createOrGetIntent = async (booking) => {
 
 export const refundPayment = async (booking) => {
   const s = requireStripe();
-  const refund = await s.refunds.create(
-    { payment_intent: booking.payment.intentId },
-    { idempotencyKey: `refund-${booking._id}` }
-  );
-  await Booking.updateOne(
-    { _id: booking._id },
-    { $set: { "payment.status": "refunded", "payment.refundId": refund.id } }
-  );
+  const attempt = booking.payment?.refundAttempts || 0;
+
+  try {
+    const refund = await s.refunds.create(
+      { payment_intent: booking.payment.intentId },
+      { idempotencyKey: `refund-${booking._id}-${attempt}` } // retry par nayi key
+    );
+    await Booking.updateOne(
+      { _id: booking._id },
+      {
+        $set: { "payment.status": "refunded", "payment.refundId": refund.id },
+        $inc: { "payment.refundAttempts": 1 },
+      }
+    );
+  } catch (err) {
+    // Pehle hi refund ho chuka ho to wo kamyabi hai
+    if (err.code === "charge_already_refunded") {
+      await Booking.updateOne({ _id: booking._id }, { $set: { "payment.status": "refunded" } });
+      return;
+    }
+    await Booking.updateOne(
+      { _id: booking._id },
+      {
+        $set: { "payment.status": "refund_failed", "payment.failureMessage": err.message },
+        $inc: { "payment.refundAttempts": 1 },
+      }
+    );
+    throw err;
+  }
 };
 
 // Pending booking cancel/expire ho to Stripe ka intent bhi band (na ho paye to koi masla nahi)
@@ -97,7 +118,10 @@ const handleSucceeded = async (booking, intent) => {
   if (current.status === "confirmed") return current; // pehle hi ho chuki
 
   // Hold expire/cancel ho chuka tha magar paisa aa gaya: tickets dobara lene ki koshish
-  if (["expired", "cancelled"].includes(current.status)) {
+  if (["expired", "cancelled"].includes(current.status)) {    if (current.cancelReason === "event_cancelled") {
+      await refundPayment({ ...current.toObject(), payment: { ...current.payment, intentId: intent.id } });
+      return Booking.findById(booking._id);
+    }
     const held = await holdTickets(current.event, current.ticketId, current.quantity);
     if (held) {
       const revived = await confirmPaid(current._id, ["expired", "cancelled"]);

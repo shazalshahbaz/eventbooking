@@ -3,6 +3,7 @@ import Booking from "../models/Booking.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { processEventCancellation, refundSummary } from "../services/eventCancellation.service.js";
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -204,6 +205,10 @@ export const setStatus = asyncHandler(async (req, res) => {
       event: event._id,
       status: { $in: ["pending", "confirmed"] },
     });
+    // Peeche chalta hai: organizer ko response ke liye intezar nahi
+    processEventCancellation(event._id).catch((err) =>
+      console.error("Event cancellation processing failed:", err)
+    );
   }
 
   const fresh = await Event.findById(event._id);
@@ -211,6 +216,7 @@ export const setStatus = asyncHandler(async (req, res) => {
     new ApiResponse(200, `Event is now ${next}`, { event: serialize(fresh), affectedBookings })
   );
 });
+
 
 // DELETE /api/organizer/events/:id
 export const deleteEvent = asyncHandler(async (req, res) => {
@@ -226,4 +232,20 @@ export const deleteEvent = asyncHandler(async (req, res) => {
 
   await Event.deleteOne({ _id: event._id });
   res.status(200).json(new ApiResponse(200, "Event deleted"));
+});
+
+// GET /api/organizer/events/:id/refunds
+export const getRefunds = asyncHandler(async (req, res) => {
+  const event = await findOwned(req);
+  const summary = await refundSummary(event._id);
+  res.status(200).json(new ApiResponse(200, "Refund summary fetched", { summary }));
+});
+
+// POST /api/organizer/events/:id/refunds/retry
+export const retryRefunds = asyncHandler(async (req, res) => {
+  const event = await findOwned(req);
+  if (event.status !== "cancelled") throw new ApiError(400, "Only a cancelled event has refunds to retry");
+  await processEventCancellation(event._id, { retryFailed: true });
+  const summary = await refundSummary(event._id);
+  res.status(200).json(new ApiResponse(200, "Refunds retried", { summary }));
 });
