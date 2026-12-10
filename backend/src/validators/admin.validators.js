@@ -31,3 +31,21 @@ export const reasonRules = [
 ];
 
 export const verifyRules = [body("verified").isBoolean().withMessage("verified must be true or false").toBoolean()];
+
+export const bookingListRules = [
+  query("status").optional().isIn(["pending", "confirmed", "cancelled", "expired"]).withMessage("Invalid status"),
+  query("payment").optional().isString().trim().isLength({ max: 30 }),
+  query("event").optional().isMongoId().withMessage("Invalid event id"),
+  query("search").optional().isString().trim().isLength({ max: 100 }),
+  query("page").optional().isInt({ min: 1 }).toInt(),
+  query("limit").optional().isInt({ min: 1, max: 100 }).toInt(),
+];
+
+export const auditListRules = [
+  query("action").optional().isString().trim().isLength({ max: 50 }),
+  query("targetType").optional().isIn(["user", "event", "booking", "category"]),
+  query("page").optional().isInt({ min: 1 }).toInt(),
+  query("limit").optional().isInt({ min: 1, max: 100 }).toInt(),
+];
+
+export const optionalReason = [body("reason").optional({ values: "falsy" }).isString().trim().isLength({ max: 300 })];

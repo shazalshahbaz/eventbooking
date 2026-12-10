@@ -7,8 +7,14 @@ import {
   listEvents, getEvent, approveEvent, rejectEvent, takedownEvent,
 } from "../controllers/adminEvent.controller.js";
 import { listOrganizers, setVerified } from "../controllers/adminOrganizer.controller.js";
+import { listBookings, adminCancelBooking } from "../controllers/adminBooking.controller.js";
+import {
+  paymentOverview, revenueAnalytics, listAuditLogs,
+  exportUsers, exportEvents, exportBookings, exportPayments,
+} from "../controllers/adminReports.controller.js";
 import {
   userIdRule, userListRules, roleRules, statusRules, eventListRules, reasonRules, verifyRules,
+  bookingListRules, auditListRules, optionalReason,
 } from "../validators/admin.validators.js";
 
 const router = Router();
@@ -30,5 +36,17 @@ router.get("/events/:id", userIdRule, validate, getEvent);
 router.post("/events/:id/approve", userIdRule, validate, approveEvent);
 router.post("/events/:id/reject", userIdRule, reasonRules, validate, rejectEvent);
 router.post("/events/:id/takedown", userIdRule, reasonRules, validate, takedownEvent);
+
+router.get("/bookings", bookingListRules, validate, listBookings);
+router.post("/bookings/:id/cancel", userIdRule, optionalReason, validate, adminCancelBooking);
+
+router.get("/payments", paymentOverview);
+router.get("/analytics/revenue", revenueAnalytics);
+router.get("/audit-logs", auditListRules, validate, listAuditLogs);
+
+router.get("/exports/users", exportUsers);
+router.get("/exports/events", exportEvents);
+router.get("/exports/bookings", exportBookings);
+router.get("/exports/payments", exportPayments);
 
 export default router;
