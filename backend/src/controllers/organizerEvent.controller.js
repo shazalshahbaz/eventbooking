@@ -55,9 +55,8 @@ export const listEvents = asyncHandler(async (req, res) => {
     Event.aggregate([{ $match: base }, { $group: { _id: "$status", count: { $sum: 1 } } }]),
   ]);
 
-  const counts = { draft: 0, published: 0, cancelled: 0 };
+  const counts = { draft: 0, pending_review: 0, published: 0, rejected: 0, cancelled: 0 };
   grouped.forEach((g) => (counts[g._id] = g.count));
-  const totalPages = Math.ceil(total / limit);
 
   res.status(200).json(
     new ApiResponse(200, "Events fetched", {
@@ -103,7 +102,7 @@ export const createEvent = asyncHandler(async (req, res) => {
 // PATCH /api/organizer/events/:id
 export const updateEvent = asyncHandler(async (req, res) => {
   const event = await findOwned(req);
-  if (event.status === "cancelled") throw new ApiError(400, "A cancelled event cannot be edited");
+    if (event.status === "pending_review") throw new ApiError(400, "Withdraw the event from review before editing it");
 
   const b = req.body;
   const start = b.startDate ?? event.startDate;
@@ -163,7 +162,9 @@ export const updateEvent = asyncHandler(async (req, res) => {
 });
 
 const TRANSITIONS = {
-  draft: ["published", "cancelled"],
+  draft: ["pending_review", "cancelled"],
+  pending_review: ["draft", "cancelled"],
+  rejected: ["pending_review", "draft", "cancelled"],
   published: ["draft", "cancelled"],
   cancelled: [],
 };
@@ -177,11 +178,18 @@ export const setStatus = asyncHandler(async (req, res) => {
     throw new ApiError(400, `An event that is ${event.status} cannot become ${next}`);
   }
 
+  if (next === "published") {
+    throw new ApiError(400, "Submit the event for review. It is published after approval");
+  }
+
   const filter = { _id: event._id, status: event.status };
 
-  if (next === "published") {
-    if (event.startDate <= new Date()) throw new ApiError(400, "Start time is in the past. Edit the date before publishing");
-    if (!event.tickets.length) throw new ApiError(400, "Add at least one ticket type before publishing");
+    let finalStatus = next;
+  if (next === "pending_review") {
+    if (event.startDate <= new Date()) throw new ApiError(400, "Start time is in the past. Edit the date before submitting");
+    if (!event.tickets.length) throw new ApiError(400, "Add at least one ticket type before submitting");
+    // Verified organizer: seedha publish
+    if (req.user.organizerVerified || req.user.role === "admin") finalStatus = "published";
   }
 
   if (next === "draft") {
@@ -189,15 +197,9 @@ export const setStatus = asyncHandler(async (req, res) => {
     filter.tickets = { $not: { $elemMatch: { sold: { $gt: 0 } } } };
   }
 
-  const result = await Event.updateOne(filter, { $set: { status: next } });
-  if (result.matchedCount === 0) {
-    throw new ApiError(
-      409,
-      next === "draft"
-        ? "This event has bookings, so it cannot go back to draft. Cancel it instead"
-        : "Event status just changed. Please reload"
-    );
-  }
+    const result = await Event.updateOne(filter, {
+    $set: { status: finalStatus, reviewNote: "" },
+  });
 
   let affectedBookings = 0;
   if (next === "cancelled") {
@@ -213,7 +215,7 @@ export const setStatus = asyncHandler(async (req, res) => {
 
   const fresh = await Event.findById(event._id);
   res.status(200).json(
-    new ApiResponse(200, `Event is now ${next}`, { event: serialize(fresh), affectedBookings })
+       new ApiResponse(200, `Event is now ${finalStatus}`, { event: serialize(fresh), affectedBookings })
   );
 });
 

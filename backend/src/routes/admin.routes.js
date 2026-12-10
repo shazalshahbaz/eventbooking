@@ -3,11 +3,17 @@ import { adminOnly } from "../middleware/auth.js";
 import validate from "../middleware/validate.js";
 import { getStats } from "../controllers/adminStats.controller.js";
 import { listUsers, getUser, setRole, setStatus } from "../controllers/adminUser.controller.js";
-import { userIdRule, userListRules, roleRules, statusRules } from "../validators/admin.validators.js";
+import {
+  listEvents, getEvent, approveEvent, rejectEvent, takedownEvent,
+} from "../controllers/adminEvent.controller.js";
+import { listOrganizers, setVerified } from "../controllers/adminOrganizer.controller.js";
+import {
+  userIdRule, userListRules, roleRules, statusRules, eventListRules, reasonRules, verifyRules,
+} from "../validators/admin.validators.js";
 
 const router = Router();
 
-router.use(...adminOnly); // is file ke SAB routes sirf admin ke liye
+router.use(...adminOnly);
 
 router.get("/stats", getStats);
 
@@ -15,5 +21,14 @@ router.get("/users", userListRules, validate, listUsers);
 router.get("/users/:id", userIdRule, validate, getUser);
 router.patch("/users/:id/role", userIdRule, roleRules, validate, setRole);
 router.patch("/users/:id/status", userIdRule, statusRules, validate, setStatus);
+
+router.get("/organizers", userListRules, validate, listOrganizers);
+router.patch("/organizers/:id/verify", userIdRule, verifyRules, validate, setVerified);
+
+router.get("/events", eventListRules, validate, listEvents);
+router.get("/events/:id", userIdRule, validate, getEvent);
+router.post("/events/:id/approve", userIdRule, validate, approveEvent);
+router.post("/events/:id/reject", userIdRule, reasonRules, validate, rejectEvent);
+router.post("/events/:id/takedown", userIdRule, reasonRules, validate, takedownEvent);
 
 export default router;

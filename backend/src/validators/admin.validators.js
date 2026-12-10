@@ -1,7 +1,7 @@
 import { body, param, query } from "express-validator";
 import { ROLES, USER_STATUS } from "../models/User.js";
 
-export const userIdRule = [param("id").isMongoId().withMessage("Invalid user id")];
+export const userIdRule = [param("id").isMongoId().withMessage("Invalid id")];
 
 export const userListRules = [
   query("role").optional().isIn(ROLES).withMessage("Invalid role"),
@@ -17,3 +17,17 @@ export const statusRules = [
   body("status").isIn(USER_STATUS).withMessage("Invalid status"),
   body("reason").optional({ values: "falsy" }).isString().trim().isLength({ max: 300 }),
 ];
+
+export const eventListRules = [
+  query("status").optional().isIn(["draft", "pending_review", "published", "rejected", "cancelled"]).withMessage("Invalid status"),
+  query("search").optional().isString().trim().isLength({ max: 100 }),
+  query("page").optional().isInt({ min: 1 }).toInt(),
+  query("limit").optional().isInt({ min: 1, max: 100 }).toInt(),
+];
+
+export const reasonRules = [
+  body("reason").isString().withMessage("A reason is required").trim()
+    .isLength({ min: 5, max: 300 }).withMessage("Reason must be 5 to 300 characters"),
+];
+
+export const verifyRules = [body("verified").isBoolean().withMessage("verified must be true or false").toBoolean()];

@@ -40,7 +40,7 @@ export const createEventRules = eventRules(true);
 export const updateEventRules = eventRules(false);
 
 export const statusRules = [
-  body("status").isIn(["draft", "published", "cancelled"]).withMessage("Invalid status"),
+  body("status").isIn(["draft", "pending_review", "published", "cancelled"]).withMessage("Invalid status"),
 ];
 
 export const listRules = [

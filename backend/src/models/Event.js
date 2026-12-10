@@ -5,9 +5,7 @@ export const CATEGORIES = [
   "food", "sports", "wellness", "education",
 ];
 
-export const EVENT_STATUS = ["draft", "published", "cancelled"];
-
-
+export const EVENT_STATUS = ["draft", "pending_review", "published", "rejected", "cancelled"];
 
 // Ticket type (Standard, VIP...) event ke andar hi save hoti hai
 const ticketSchema = new mongoose.Schema(
@@ -26,11 +24,13 @@ ticketSchema.virtual("available").get(function () {
   return Math.max(this.capacity - this.sold, 0);
 });
 
-
 const eventSchema = new mongoose.Schema(
   {
     owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
     status: { type: String, enum: EVENT_STATUS, default: "draft", index: true },
+    reviewNote: { type: String, default: "" }, // reject/takedown ki wajah
+    reviewedAt: Date,
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
 
     title: { type: String, required: [true, "Title is required"], trim: true },
     description: { type: String, required: true, trim: true },
@@ -39,7 +39,7 @@ const eventSchema = new mongoose.Schema(
     venue: { type: String, required: true, trim: true },
     startDate: { type: Date, required: true },
     endDate: { type: Date, required: true },
-    startingPrice: { type: Number, default: 0, min: 0 }, // sab se sasta ticket (khud set hota hai)
+    startingPrice: { type: Number, default: 0, min: 0 }, // sab se sasti ticket (khud set hota hai)
     tickets: {
       type: [ticketSchema],
       validate: [(v) => v.length > 0, "At least one ticket type is required"],
@@ -53,7 +53,7 @@ const eventSchema = new mongoose.Schema(
     },
     highlights: [String],
     gallery: [String],
-    bannerUrl: { type: String, default: "" }, // abhi sirf captions, tiles frontend banayega
+    bannerUrl: { type: String, default: "" },
     attendees: { type: Number, default: 0, min: 0 }, // popularity
     rating: { type: Number, default: 0, min: 0, max: 5 },
     featured: { type: Boolean, default: false },
