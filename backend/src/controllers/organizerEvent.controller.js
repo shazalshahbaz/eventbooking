@@ -3,6 +3,7 @@ import Booking from "../models/Booking.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { isCategoryActive } from "../services/category.service.js";
 import { processEventCancellation, refundSummary } from "../services/eventCancellation.service.js";
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -77,6 +78,7 @@ export const getEvent = asyncHandler(async (req, res) => {
 export const createEvent = asyncHandler(async (req, res) => {
   const { title, description, category, city, venue, startDate, endDate, tickets, highlights } = req.body;
 
+    if (!(await isCategoryActive(category))) throw new ApiError(400, "This category is not available");
   checkDates(startDate, endDate, { requireFuture: true });
   checkTicketNames(tickets);
 
@@ -112,6 +114,9 @@ export const updateEvent = asyncHandler(async (req, res) => {
   const set = {};
   for (const key of ["title", "description", "category", "city", "venue", "startDate", "endDate", "highlights"]) {
     if (b[key] !== undefined) set[key] = b[key];
+  }
+  if (b.category !== undefined && b.category !== event.category && !(await isCategoryActive(b.category))) {
+    throw new ApiError(400, "This category is not available");
   }
 
   const filter = { _id: event._id, status: { $ne: "cancelled" } };

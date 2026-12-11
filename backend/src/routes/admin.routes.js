@@ -12,9 +12,10 @@ import {
   paymentOverview, revenueAnalytics, listAuditLogs,
   exportUsers, exportEvents, exportBookings, exportPayments,
 } from "../controllers/adminReports.controller.js";
+import { listAdmin, updateCategory } from "../controllers/category.controller.js";
 import {
   userIdRule, userListRules, roleRules, statusRules, eventListRules, reasonRules, verifyRules,
-  bookingListRules, auditListRules, optionalReason,
+  bookingListRules, auditListRules, optionalReason, categoryIdRule, categoryUpdateRules,
 } from "../validators/admin.validators.js";
 
 const router = Router();
@@ -43,6 +44,9 @@ router.post("/bookings/:id/cancel", userIdRule, optionalReason, validate, adminC
 router.get("/payments", paymentOverview);
 router.get("/analytics/revenue", revenueAnalytics);
 router.get("/audit-logs", auditListRules, validate, listAuditLogs);
+
+router.get("/categories", listAdmin);
+router.patch("/categories/:catId", categoryIdRule, categoryUpdateRules, validate, updateCategory);
 
 router.get("/exports/users", exportUsers);
 router.get("/exports/events", exportEvents);

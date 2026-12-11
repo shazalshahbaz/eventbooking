@@ -49,3 +49,11 @@ export const auditListRules = [
 ];
 
 export const optionalReason = [body("reason").optional({ values: "falsy" }).isString().trim().isLength({ max: 300 })];
+
+export const categoryIdRule = [param("catId").isString().trim().isLength({ min: 2, max: 30 }).withMessage("Invalid category")];
+
+export const categoryUpdateRules = [
+  body("name").optional().isString().trim().isLength({ min: 2, max: 40 }).withMessage("Name must be 2 to 40 characters"),
+  body("gradient").optional().isString().trim().matches(/^from-[\w-]+ to-[\w-]+$/).withMessage("Gradient must look like: from-pink-500 to-rose-500"),
+  body("active").optional().isBoolean().withMessage("active must be true or false").toBoolean(),
+];
