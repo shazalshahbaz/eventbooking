@@ -26,6 +26,13 @@ import AdminUsers from "../pages/admin/Users.jsx";
 import AdminOrganizers from "../pages/admin/Organizers.jsx";
 import Forbidden from "../pages/Forbidden.jsx";
 import NotFound from "../pages/NotFound.jsx";
+import AdminEvents from "../pages/admin/Events.jsx";
+import AdminBookings from "../pages/admin/Bookings.jsx";
+import AdminPayments from "../pages/admin/Payments.jsx";
+import AdminRevenue from "../pages/admin/Revenue.jsx";
+import AdminCategories from "../pages/admin/Categories.jsx";
+import AdminLogs from "../pages/admin/Logs.jsx";
+import AdminReports from "../pages/admin/Reports.jsx";
 
 export default function AppRoutes() {
   return (
@@ -65,6 +72,13 @@ export default function AppRoutes() {
               <Route index element={<AdminOverview />} />
               <Route path="users" element={<AdminUsers />} />
               <Route path="organizers" element={<AdminOrganizers />} />
+              <Route path="events" element={<AdminEvents />} />
+              <Route path="bookings" element={<AdminBookings />} />
+              <Route path="payments" element={<AdminPayments />} />
+              <Route path="revenue" element={<AdminRevenue />} />
+              <Route path="categories" element={<AdminCategories />} />
+              <Route path="logs" element={<AdminLogs />} />
+              <Route path="reports" element={<AdminReports />} />
             </Route>
           </Route>
         </Route>

@@ -15,7 +15,9 @@ import { formatDateTime, formatPrice } from "../../utils/format.js";
 const tabs = [
   { id: "", label: "All" },
   { id: "draft", label: "Draft" },
+  { id: "pending_review", label: "In review" },
   { id: "published", label: "Published" },
+  { id: "rejected", label: "Rejected" },
   { id: "cancelled", label: "Cancelled" },
 ];
 
@@ -114,6 +116,9 @@ export default function MyEvents() {
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                       {formatDateTime(e.startDate)} • {e.city} • from {formatPrice(e.startingPrice)} • {e.ticketsSold} sold
                     </p>
+                      {e.reviewNote && ["rejected", "cancelled"].includes(e.status) && (
+                      <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">Admin note: {e.reviewNote}</p>
+                    )}
                   </div>
                   <EventStatusBadge status={e.status} />
                 </div>
