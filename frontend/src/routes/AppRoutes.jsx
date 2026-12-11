@@ -11,9 +11,8 @@ import ForgotPassword from "../pages/ForgotPassword.jsx";
 import ResetPassword from "../pages/ResetPassword.jsx";
 import Profile from "../pages/Profile.jsx";
 import Dashboard from "../pages/Dashboard.jsx";
-import Forbidden from "../pages/Forbidden.jsx";
-import NotFound from "../pages/NotFound.jsx";
 import Checkout from "../pages/Checkout.jsx";
+import BookingConfirmation from "../pages/BookingConfirmation.jsx";
 import MyBookings from "../pages/MyBookings.jsx";
 import PayBooking from "../pages/PayBooking.jsx";
 import OrganizerLayout from "../layouts/OrganizerLayout.jsx";
@@ -21,7 +20,12 @@ import Overview from "../pages/organizer/Overview.jsx";
 import MyEvents from "../pages/organizer/MyEvents.jsx";
 import EventForm from "../pages/organizer/EventForm.jsx";
 import Attendees from "../pages/organizer/Attendees.jsx";
-import BookingConfirmation from "../pages/BookingConfirmation.jsx";
+import AdminLayout from "../layouts/AdminLayout.jsx";
+import AdminOverview from "../pages/admin/Overview.jsx";
+import AdminUsers from "../pages/admin/Users.jsx";
+import AdminOrganizers from "../pages/admin/Organizers.jsx";
+import Forbidden from "../pages/Forbidden.jsx";
+import NotFound from "../pages/NotFound.jsx";
 
 export default function AppRoutes() {
   return (
@@ -40,11 +44,11 @@ export default function AppRoutes() {
         {/* Sirf logged-in users */}
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<Profile />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/checkout" element={<Checkout />} />
+          <Route path="/booking/:id/confirmation" element={<BookingConfirmation />} />
           <Route path="/my-bookings" element={<MyBookings />} />
           <Route path="/booking/:id/pay" element={<PayBooking />} />
-          <Route path="/booking/:id/confirmation" element={<BookingConfirmation />} />
-          <Route path="/dashboard" element={<Dashboard />} />
 
           <Route element={<RoleRoute roles={["organizer", "admin"]} />}>
             <Route path="/organizer" element={<OrganizerLayout />}>
@@ -56,9 +60,12 @@ export default function AppRoutes() {
             </Route>
           </Route>
 
-          {/* Sirf admin (abhi temporary page) */}
           <Route element={<RoleRoute roles={["admin"]} />}>
-            <Route path="/admin" element={<Dashboard />} />
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminOverview />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="organizers" element={<AdminOrganizers />} />
+            </Route>
           </Route>
         </Route>
 
