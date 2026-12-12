@@ -56,8 +56,9 @@ export const listEvents = asyncHandler(async (req, res) => {
     Event.aggregate([{ $match: base }, { $group: { _id: "$status", count: { $sum: 1 } } }]),
   ]);
 
-  const counts = { draft: 0, pending_review: 0, published: 0, rejected: 0, cancelled: 0 };
+    const counts = { draft: 0, pending_review: 0, published: 0, rejected: 0, cancelled: 0 };
   grouped.forEach((g) => (counts[g._id] = g.count));
+  const totalPages = Math.ceil(total / limit);
 
   res.status(200).json(
     new ApiResponse(200, "Events fetched", {

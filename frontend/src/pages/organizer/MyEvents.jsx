@@ -123,10 +123,13 @@ export default function MyEvents() {
                   <EventStatusBadge status={e.status} />
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {e.status !== "cancelled" && <Button to={`/organizer/events/${e._id}/edit`} variant="outline">Edit</Button>}
-                  <Button to={`/organizer/events/${e._id}/attendees`} variant="ghost">Attendees</Button>
-                  {e.status === "draft" && <Button variant="outline" onClick={() => run("published", e)} disabled={busy}>Publish</Button>}
-                  {e.status === "published" && e.ticketsSold === 0 && (
+{!["cancelled", "pending_review"].includes(e.status) && <Button to={`/organizer/events/${e._id}/edit`} variant="outline">Edit</Button>}                  <Button to={`/organizer/events/${e._id}/attendees`} variant="ghost">Attendees</Button>
+{["draft", "rejected"].includes(e.status) && (
+  <Button variant="outline" onClick={() => run("pending_review", e)} disabled={busy}>Submit for review</Button>
+)}
+{e.status === "pending_review" && (
+  <Button variant="ghost" onClick={() => run("draft", e)} disabled={busy}>Withdraw</Button>
+)}                  {e.status === "published" && e.ticketsSold === 0 && (
                     <Button variant="ghost" onClick={() => run("draft", e)} disabled={busy}>Unpublish</Button>
                   )}
                   {e.status !== "cancelled" && (
