@@ -11,6 +11,7 @@ import EventStatusBadge from "../../components/organizer/EventStatusBadge.jsx";
 import useDebounce from "../../hooks/useDebounce.js";
 import { deleteEvent, getMyEvents, setEventStatus } from "../../services/organizer.service.js";
 import { formatDateTime, formatPrice } from "../../utils/format.js";
+import { useToast } from "../../context/ToastContext.jsx";
 
 const tabs = [
   { id: "", label: "All" },
@@ -31,6 +32,7 @@ export default function MyEvents() {
   const [notice, setNotice] = useState("");
   const [action, setAction] = useState(null); // { type, event }
   const [busy, setBusy] = useState(false);
+    const toast = useToast();
 
   const load = useCallback(() => {
     setError("");
@@ -50,12 +52,14 @@ export default function MyEvents() {
       else await setEventStatus(event._id, type);
       setAction(null);
       load();
+            toast.success(type === "delete" ? "Event deleted" : "Event updated");
     } catch (e) {
       setNotice(e.message);
       setAction(null);
     } finally {
       setBusy(false);
     }
+          toast.error(e.message);
   };
 
   const dialog = {

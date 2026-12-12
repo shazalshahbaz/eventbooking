@@ -1,44 +1,47 @@
+import { lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import RoleRoute from "./RoleRoute.jsx";
 import Home from "../pages/Home.jsx";
 import Events from "../pages/Events.jsx";
-import EventDetail from "../pages/EventDetail.jsx";
-import Login from "../pages/Login.jsx";
-import Register from "../pages/Register.jsx";
-import ForgotPassword from "../pages/ForgotPassword.jsx";
-import ResetPassword from "../pages/ResetPassword.jsx";
-import Profile from "../pages/Profile.jsx";
-import Dashboard from "../pages/Dashboard.jsx";
-import Checkout from "../pages/Checkout.jsx";
-import BookingConfirmation from "../pages/BookingConfirmation.jsx";
-import MyBookings from "../pages/MyBookings.jsx";
-import PayBooking from "../pages/PayBooking.jsx";
-import OrganizerLayout from "../layouts/OrganizerLayout.jsx";
-import Overview from "../pages/organizer/Overview.jsx";
-import MyEvents from "../pages/organizer/MyEvents.jsx";
-import EventForm from "../pages/organizer/EventForm.jsx";
-import Attendees from "../pages/organizer/Attendees.jsx";
-import AdminLayout from "../layouts/AdminLayout.jsx";
-import AdminOverview from "../pages/admin/Overview.jsx";
-import AdminUsers from "../pages/admin/Users.jsx";
-import AdminOrganizers from "../pages/admin/Organizers.jsx";
-import Forbidden from "../pages/Forbidden.jsx";
 import NotFound from "../pages/NotFound.jsx";
-import AdminEvents from "../pages/admin/Events.jsx";
-import AdminBookings from "../pages/admin/Bookings.jsx";
-import AdminPayments from "../pages/admin/Payments.jsx";
-import AdminRevenue from "../pages/admin/Revenue.jsx";
-import AdminCategories from "../pages/admin/Categories.jsx";
-import AdminLogs from "../pages/admin/Logs.jsx";
-import AdminReports from "../pages/admin/Reports.jsx";
+
+const EventDetail = lazy(() => import("../pages/EventDetail.jsx"));
+const Login = lazy(() => import("../pages/Login.jsx"));
+const Register = lazy(() => import("../pages/Register.jsx"));
+const ForgotPassword = lazy(() => import("../pages/ForgotPassword.jsx"));
+const ResetPassword = lazy(() => import("../pages/ResetPassword.jsx"));
+const Forbidden = lazy(() => import("../pages/Forbidden.jsx"));
+const Profile = lazy(() => import("../pages/Profile.jsx"));
+const Dashboard = lazy(() => import("../pages/Dashboard.jsx"));
+const Checkout = lazy(() => import("../pages/Checkout.jsx"));
+const BookingConfirmation = lazy(() => import("../pages/BookingConfirmation.jsx"));
+const MyBookings = lazy(() => import("../pages/MyBookings.jsx"));
+const PayBooking = lazy(() => import("../pages/PayBooking.jsx"));
+
+const OrganizerLayout = lazy(() => import("../layouts/OrganizerLayout.jsx"));
+const Overview = lazy(() => import("../pages/organizer/Overview.jsx"));
+const MyEvents = lazy(() => import("../pages/organizer/MyEvents.jsx"));
+const EventForm = lazy(() => import("../pages/organizer/EventForm.jsx"));
+const Attendees = lazy(() => import("../pages/organizer/Attendees.jsx"));
+
+const AdminLayout = lazy(() => import("../layouts/AdminLayout.jsx"));
+const AdminOverview = lazy(() => import("../pages/admin/Overview.jsx"));
+const AdminUsers = lazy(() => import("../pages/admin/Users.jsx"));
+const AdminOrganizers = lazy(() => import("../pages/admin/Organizers.jsx"));
+const AdminEvents = lazy(() => import("../pages/admin/Events.jsx"));
+const AdminBookings = lazy(() => import("../pages/admin/Bookings.jsx"));
+const AdminPayments = lazy(() => import("../pages/admin/Payments.jsx"));
+const AdminRevenue = lazy(() => import("../pages/admin/Revenue.jsx"));
+const AdminCategories = lazy(() => import("../pages/admin/Categories.jsx"));
+const AdminLogs = lazy(() => import("../pages/admin/Logs.jsx"));
+const AdminReports = lazy(() => import("../pages/admin/Reports.jsx"));
 
 export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        {/* Sab ke liye */}
         <Route path="/" element={<Home />} />
         <Route path="/events" element={<Events />} />
         <Route path="/events/:id" element={<EventDetail />} />
@@ -48,7 +51,6 @@ export default function AppRoutes() {
         <Route path="/reset-password/:token" element={<ResetPassword />} />
         <Route path="/forbidden" element={<Forbidden />} />
 
-        {/* Sirf logged-in users */}
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<Profile />} />
           <Route path="/dashboard" element={<Dashboard />} />

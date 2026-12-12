@@ -1,8 +1,18 @@
-import { Outlet } from "react-router-dom";
+import { Suspense, useEffect } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "../components/layout/Navbar.jsx";
 import Footer from "../components/layout/Footer.jsx";
+import PageTransition from "../components/layout/PageTransition.jsx";
+import PageLoader from "../components/common/PageLoader.jsx";
 
 export default function MainLayout() {
+  const { pathname } = useLocation();
+
+  // Naye page par upar se shuru (hash links /#categories ko nahi chhedta)
+  useEffect(() => {
+    if (!window.location.hash) window.scrollTo({ top: 0 });
+  }, [pathname]);
+
   return (
     <div className="flex min-h-screen flex-col">
       <a
@@ -13,7 +23,11 @@ export default function MainLayout() {
       </a>
       <Navbar />
       <main id="main" className="flex-1">
-        <Outlet />
+        <Suspense fallback={<PageLoader />}>
+          <PageTransition key={pathname}>
+            <Outlet />
+          </PageTransition>
+        </Suspense>
       </main>
       <Footer />
     </div>
