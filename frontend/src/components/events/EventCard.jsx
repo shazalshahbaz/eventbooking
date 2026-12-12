@@ -1,12 +1,14 @@
-import { useState } from "react";
+
 import { Link } from "react-router-dom";
 import { CalendarDays, Heart, MapPin, Star, Users } from "lucide-react";
 import { categoryMap } from "../../data/categories.js";
 import { assetUrl } from "../../utils/assets.js";
 import { formatCompact, formatDate, formatFromPrice } from "../../utils/format.js";
+import { useWishlist } from "../../context/WishlistContext.jsx";
 
 export default function EventCard({ event }) {
-  const [saved, setSaved] = useState(false);
+  const { isSaved, toggle } = useWishlist();
+  const saved = isSaved(event._id);
   const category = categoryMap[event.category];
   const Icon = category.icon;
   const detailPath = `/events/${event._id}`;

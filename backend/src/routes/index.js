@@ -7,6 +7,7 @@ import bookingRoutes from "./booking.routes.js";
 import organizerRoutes from "./organizer.routes.js";
 import categoryRoutes from "./category.routes.js";
 import adminRoutes from "./admin.routes.js";
+import wishlistRoutes from "./wishlist.routes.js";
 
 const router = Router();
 
@@ -17,6 +18,7 @@ router.use("/users", userRoutes);
 router.use("/bookings", bookingRoutes);
 router.use("/organizer", organizerRoutes);
 router.use("/categories", categoryRoutes);
+router.use("/wishlist", wishlistRoutes);
 router.use("/admin", adminRoutes);
 
 export default router;

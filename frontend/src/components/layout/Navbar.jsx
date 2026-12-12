@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, Menu, ShieldCheck, Ticket, User, X } from "lucide-react";import Container from "../ui/Container.jsx";
+import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, Menu, ShieldCheck, Ticket, User, X, Heart } from "lucide-react";import Container from "../ui/Container.jsx";
 import Button from "../ui/Button.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -68,6 +68,9 @@ function UserMenu({ user, onLogout }) {
           <Link to="/my-bookings" role="menuitem" onClick={() => setOpen(false)} className={`${item} mt-1`}>
             <Ticket size={16} aria-hidden="true" /> My bookings
           </Link>
+          <Link to="/saved" role="menuitem" onClick={() => setOpen(false)} className={item}>
+  <Heart size={16} aria-hidden="true" /> Saved events
+</Link>
           <Link to="/profile" role="menuitem" onClick={() => setOpen(false)} className={`${item} mt-1`}>
             <User size={16} aria-hidden="true" /> My profile
           </Link>

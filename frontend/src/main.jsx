@@ -8,20 +8,23 @@ import { AuthProvider } from "./context/AuthContext.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
 import ToastViewport from "./components/ui/ToastViewport.jsx";
 import "./index.css";
+import { WishlistProvider } from "./context/WishlistContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider>
         <ToastProvider>
-          <AuthProvider>
-            <MotionConfig reducedMotion="user">
-              <App />
+         <AuthProvider>
+            <WishlistProvider>
+              <MotionConfig reducedMotion="user">
+                <App />
               <ToastViewport />
             </MotionConfig>
-          </AuthProvider>
-        </ToastProvider>
-      </ThemeProvider>
-    </BrowserRouter>
-  </StrictMode>
+          </WishlistProvider>
+        </AuthProvider>
+      </ToastProvider>
+    </ThemeProvider>
+   </BrowserRouter>
+ </StrictMode>
 );

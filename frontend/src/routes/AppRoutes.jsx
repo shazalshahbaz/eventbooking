@@ -37,6 +37,7 @@ const AdminRevenue = lazy(() => import("../pages/admin/Revenue.jsx"));
 const AdminCategories = lazy(() => import("../pages/admin/Categories.jsx"));
 const AdminLogs = lazy(() => import("../pages/admin/Logs.jsx"));
 const AdminReports = lazy(() => import("../pages/admin/Reports.jsx"));
+const Saved = lazy(() => import("../pages/Saved.jsx"));
 
 export default function AppRoutes() {
   return (
@@ -57,6 +58,7 @@ export default function AppRoutes() {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/booking/:id/confirmation" element={<BookingConfirmation />} />
           <Route path="/my-bookings" element={<MyBookings />} />
+          <Route path="/saved" element={<Saved />} />
           <Route path="/booking/:id/pay" element={<PayBooking />} />
 
           <Route element={<RoleRoute roles={["organizer", "admin"]} />}>
