@@ -56,6 +56,7 @@ const eventSchema = new mongoose.Schema(
     bannerUrl: { type: String, default: "" },
     attendees: { type: Number, default: 0, min: 0 }, // popularity
     rating: { type: Number, default: 0, min: 0, max: 5 },
+    reviewsCount: { type: Number, default: 0, min: 0 },
     featured: { type: Boolean, default: false },
   },
   { timestamps: true, toJSON: { virtuals: true, versionKey: false } }

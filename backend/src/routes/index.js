@@ -8,10 +8,12 @@ import organizerRoutes from "./organizer.routes.js";
 import categoryRoutes from "./category.routes.js";
 import adminRoutes from "./admin.routes.js";
 import wishlistRoutes from "./wishlist.routes.js";
+import reviewRoutes from "./review.routes.js";
 
 const router = Router();
 
 router.use("/health", healthRoutes);
+router.use("/", reviewRoutes);
 router.use("/events", eventRoutes);
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
