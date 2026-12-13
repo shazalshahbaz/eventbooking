@@ -45,7 +45,7 @@ export default function EventCard({ event }) {
           </span>
         )}
         <button
-          onClick={() => setSaved(!saved)}
+         onClick={() => toggle(event._id)}
           aria-label={saved ? "Remove from saved" : "Save event"}
           aria-pressed={saved}
           className="absolute right-4 top-4 rounded-full bg-white/20 p-2 text-white backdrop-blur transition hover:bg-white/35"
