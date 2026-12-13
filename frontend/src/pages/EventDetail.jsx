@@ -13,6 +13,7 @@ import TicketSelector from "../components/event-detail/TicketSelector.jsx";
 import RelatedEvents from "../components/event-detail/RelatedEvents.jsx";
 import EventDetailSkeleton from "../components/event-detail/EventDetailSkeleton.jsx";
 import useEvent from "../hooks/useEvent.js";
+import ReviewsSection from "../components/reviews/ReviewsSection.jsx";
 
 export default function EventDetail() {
   const { id } = useParams();
@@ -61,25 +62,9 @@ export default function EventDetail() {
       <EventBanner event={event} />
 
       <Container className="grid gap-8 py-10 lg:grid-cols-[1fr_24rem] lg:items-start">
-        <div className="space-y-10">
+                <div className="space-y-10">
           <Reveal>
-            <section aria-labelledby="about-title">
-              <h2 id="about-title" className="text-xl font-extrabold text-navy-900 dark:text-white">
-                About this event
-              </h2>
-              <p className="mt-3 leading-relaxed text-slate-600 dark:text-slate-400">{event.description}</p>
-
-              {event.highlights?.length > 0 && (
-                <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {event.highlights.map((h) => (
-                    <li key={h} className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
-                      <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-teal-500" aria-hidden="true" />
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+            <section aria-labelledby="about-title"> ... </section>
           </Reveal>
 
           <Reveal>
@@ -88,6 +73,11 @@ export default function EventDetail() {
 
           <Reveal>
             <OrganizerCard organizer={event.organizer} />
+          </Reveal>
+
+          {/* Yahan naya block */}
+          <Reveal>
+            <ReviewsSection eventId={event._id} />
           </Reveal>
         </div>
 
