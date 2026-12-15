@@ -1,6 +1,7 @@
 import Booking from "../models/Booking.js";
 import { releaseTickets } from "./inventory.service.js";
 import { cancelIntentQuietly, refundPayment } from "./payment.service.js";
+import { sendBookingCancelled } from "./email.service.js";
 
 const REASON = "event_cancelled";
 const ACTIVE = ["pending", "confirmed"];
@@ -13,7 +14,7 @@ const tryRefund = async (booking) => {
   }
 };
 
-// Ek booking: pehle atomically "claim", phir refund. Do baar chalne par bhi double asar nahi.
+// Ek booking: pehle atomically "claim", phir refund, phir email. Do baar chalne par bhi double asar nahi.
 const cancelOne = async (b) => {
   const before = await Booking.findOneAndUpdate(
     { _id: b._id, status: { $in: ACTIVE } },
@@ -29,6 +30,9 @@ const cancelOne = async (b) => {
   } else if (before.total > 0 && before.payment?.status === "succeeded") {
     await tryRefund(before);
   }
+
+  // Refund ke baad ki halat ke saath email
+  sendBookingCancelled(before._id, { byEvent: true });
 };
 
 // retryFailed=true: pehle se refund_failed wali bookings dobara try karo

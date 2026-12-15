@@ -20,11 +20,10 @@ const bookingSchema = new mongoose.Schema(
       email: { type: String, required: true, trim: true, lowercase: true },
     },
     status: { type: String, enum: BOOKING_STATUS, default: "pending", index: true },
-    holdExpiresAt: { type: Date }, // pending ke liye
+    holdExpiresAt: { type: Date },
     idempotencyKey: { type: String, required: true },
-    reference: { type: String, unique: true }, // jaise EVT-8K3M2Q
-    // 6B mein Stripe yahan judega
-       payment: {
+    reference: { type: String, unique: true },
+    payment: {
       intentId: String,
       status: { type: String, default: "none" },
       failureMessage: String,
@@ -32,14 +31,14 @@ const bookingSchema = new mongoose.Schema(
       refundAttempts: { type: Number, default: 0 },
     },
     confirmedAt: Date,
-    cancelReason: String, // "event_cancelled" jab organizer ne event cancel kiya
     checkedInAt: Date,
     cancelledAt: Date,
+    cancelReason: String, // "event_cancelled" jab organizer/admin ne event cancel kiya
+    confirmationEmailSentAt: Date, // confirmation email ek hi baar jaye
   },
   { timestamps: true }
 );
 
-// Ek user ki ek key sirf ek booking: duplicate booking ki asli hifazat
 bookingSchema.index({ user: 1, idempotencyKey: 1 }, { unique: true });
 bookingSchema.index({ status: 1, holdExpiresAt: 1 });
 

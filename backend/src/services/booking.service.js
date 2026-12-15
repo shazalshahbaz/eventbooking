@@ -2,8 +2,9 @@ import crypto from "crypto";
 import Event from "../models/Event.js";
 import Booking from "../models/Booking.js";
 import ApiError from "../utils/ApiError.js";
-import { cancelIntentQuietly, refundPayment } from "./payment.service.js";
 import { holdTickets, releaseTickets } from "./inventory.service.js";
+import { cancelIntentQuietly, refundPayment } from "./payment.service.js";
+import { sendBookingConfirmation, sendBookingCancelled } from "./email.service.js";
 
 export const HOLD_MINUTES = 15;
 
@@ -59,6 +60,10 @@ export const createBooking = async ({ user, eventId, ticketId, quantity, attende
       idempotencyKey,
       reference: makeReference(),
     });
+
+    // Free booking: foran confirmation email (peeche, response nahi rokti)
+    if (isFree) sendBookingConfirmation(booking._id);
+
     return { booking, duplicate: false };
   } catch (err) {
     await releaseTickets(event._id, ticket._id, quantity); // rollback
@@ -72,7 +77,7 @@ export const createBooking = async ({ user, eventId, ticketId, quantity, attende
   }
 };
 
-// pending ya confirmed booking cancel: tickets wapas
+// pending ya confirmed booking cancel: tickets wapas, paid ho to refund
 export const cancelBooking = async (booking) => {
   if (!["pending", "confirmed"].includes(booking.status)) {
     throw new ApiError(400, `A ${booking.status} booking cannot be cancelled`);
@@ -88,19 +93,30 @@ export const cancelBooking = async (booking) => {
 
   await releaseTickets(updated.event, updated.ticketId, updated.quantity);
 
-  if (wasStatus === "pending") await cancelIntentQuietly(updated);
-  else if (updated.payment?.status === "succeeded") await refundPayment(updated); // paid booking: refund
+  if (wasStatus === "pending") {
+    await cancelIntentQuietly(updated);
+  } else if (updated.payment?.status === "succeeded") {
+    try {
+      await refundPayment(updated);
+    } catch (err) {
+      // refundPayment ne payment.status "refund_failed" kar diya; cancel phir bhi kamyab
+      console.error(`Refund failed for booking ${updated._id}:`, err.message);
+    }
+  }
 
-  return Booking.findById(updated._id);
+  const fresh = await Booking.findById(updated._id);
+  sendBookingCancelled(fresh._id); // peeche
+  return fresh;
 };
 
+// Expire hui pending bookings: status badlo aur tickets wapas
 export const expirePendingBookings = async () => {
   const stale = await Booking.find({ status: "pending", holdExpiresAt: { $lt: new Date() } }).limit(100);
   let count = 0;
 
   for (const b of stale) {
     const done = await Booking.findOneAndUpdate(
-      { _id: b._id, status: "pending" },
+      { _id: b._id, status: "pending" }, // is beech payment ho gayi to chhoo mat
       { $set: { status: "expired" } },
       { new: true }
     );

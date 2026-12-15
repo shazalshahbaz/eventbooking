@@ -51,6 +51,11 @@ export default function BookingConfirmation() {
         <Icon size={56} className={`mx-auto ${h.color}`} aria-hidden="true" />
         <h1 className="mt-4 text-3xl font-extrabold text-navy-900 dark:text-white">{h.title}</h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">{h.text}</p>
+        {booking.status === "confirmed" && (
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            A confirmation email is on its way to {booking.attendee.email}.
+          </p>
+        )}
       </div>
 
       <section className="mx-auto mt-8 max-w-xl rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-navy-900">

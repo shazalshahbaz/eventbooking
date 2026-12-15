@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
-import { sendEmail } from "../utils/email.js";
+import { sendWelcomeEmail, sendPasswordResetEmail } from "../services/email.service.js";
 import User from "../models/User.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
@@ -64,6 +64,8 @@ export const register = asyncHandler(async (req, res) => {
   const user = await User.create({ name, email, password, role });
   const accessToken = await startSession(user, res);
 
+  sendWelcomeEmail(user); // peeche, response nahi rokti
+
   res.status(201).json(new ApiResponse(201, "Account created", { user, accessToken }));
 });
 
@@ -112,6 +114,7 @@ export const refresh = asyncHandler(async (req, res) => {
     clearRefreshCookie(res);
     throw new ApiError(403, "Your account has been suspended");
   }
+
   const accessToken = await startSession(user, res, hash);
   res.status(200).json(new ApiResponse(200, "Token refreshed", { user, accessToken }));
 });
@@ -159,13 +162,9 @@ export const forgotPassword = asyncHandler(async (req, res) => {
       }
     );
 
-    const link = `${env.clientUrl}/reset-password/${token}`;
+    const link = `${env.clientUrl.replace(/\/+$/, "")}/reset-password/${token}`;
     try {
-      await sendEmail({
-        to: user.email,
-        subject: "Reset your Eventify password",
-        text: `Hi ${user.name},\n\nReset your password using this link (valid for ${RESET_MINUTES} minutes):\n${link}\n\nIf you did not ask for this, you can ignore this email.`,
-      });
+      await sendPasswordResetEmail({ user, link, minutes: RESET_MINUTES });
     } catch (err) {
       console.error("Reset email failed:", err.message);
       await User.updateOne(

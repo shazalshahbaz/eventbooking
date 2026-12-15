@@ -3,6 +3,7 @@ import ApiError from "../utils/ApiError.js";
 import { stripe } from "../config/stripe.js";
 import { env } from "../config/env.js";
 import { holdTickets, releaseTickets } from "./inventory.service.js";
+import { sendBookingConfirmation } from "./email.service.js";
 
 export const requireStripe = () => {
   if (!stripe) throw new ApiError(503, "Payments are not configured");
@@ -110,22 +111,31 @@ const handleSucceeded = async (booking, intent) => {
     return booking;
   }
 
-  // Aam raasta: pending se confirmed (atomic, webhook do baar aaye to doosri baar kuch nahi hota)
+  // Aam raasta: pending se confirmed (atomic: webhook do baar aaye to doosri baar null)
   const confirmed = await confirmPaid(booking._id, ["pending"]);
-  if (confirmed) return confirmed;
+  if (confirmed) {
+    sendBookingConfirmation(booking._id); // peeche, ek hi baar
+    return confirmed;
+  }
 
   const current = await Booking.findById(booking._id);
   if (current.status === "confirmed") return current; // pehle hi ho chuki
 
-  // Hold expire/cancel ho chuka tha magar paisa aa gaya: tickets dobara lene ki koshish
-  if (["expired", "cancelled"].includes(current.status)) {    if (current.cancelReason === "event_cancelled") {
+  if (["expired", "cancelled"].includes(current.status)) {
+    // Event cancel hone ke baad aayi payment: revive nahi, seedha refund
+    if (current.cancelReason === "event_cancelled") {
       await refundPayment({ ...current.toObject(), payment: { ...current.payment, intentId: intent.id } });
       return Booking.findById(booking._id);
     }
+
+    // Hold expire/cancel ho chuka tha magar paisa aa gaya: tickets dobara lene ki koshish
     const held = await holdTickets(current.event, current.ticketId, current.quantity);
     if (held) {
       const revived = await confirmPaid(current._id, ["expired", "cancelled"]);
-      if (revived) return revived;
+      if (revived) {
+        sendBookingConfirmation(current._id);
+        return revived;
+      }
       await releaseTickets(current.event, current.ticketId, current.quantity);
     } else {
       // Tickets bik chuki hain: paisa wapas
