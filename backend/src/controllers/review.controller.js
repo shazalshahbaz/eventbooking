@@ -6,6 +6,7 @@ import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { logAudit } from "../services/audit.service.js";
+import { notify } from "../services/notification.service.js";
 import { recalcEventRating } from "../services/review.service.js";
 
 const checkId = (id, label = "id") => {
@@ -63,6 +64,15 @@ export const saveReview = asyncHandler(async (req, res) => {
     { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
   );
   await recalcEventRating(event._id);
+    const ev = await Event.findById(event._id).select("owner title");
+  if (ev && !ev.owner.equals(req.user._id)) {
+    await notify(ev.owner, {
+      type: "review.new",
+      title: `New ${req.body.rating}-star review`,
+      body: ev.title,
+      link: `/events/${ev._id}`,
+    });
+  }
   res.status(200).json(new ApiResponse(200, "Review saved", { review }));
 });
 
@@ -87,6 +97,12 @@ export const replyToReview = asyncHandler(async (req, res) => {
 
   review.reply = { text: req.body.text, at: new Date() };
   await review.save();
+    await notify(review.user, {
+    type: "review.reply",
+    title: "The organizer replied to your review",
+    body: req.body.text.slice(0, 120),
+    link: `/events/${review.event}`,
+  }); 
   res.status(200).json(new ApiResponse(200, "Reply saved", { review }));
 });
 

@@ -10,6 +10,7 @@ import categoryRoutes from "./category.routes.js";
 import wishlistRoutes from "./wishlist.routes.js";
 import emailPreviewRoutes from "./emailPreview.routes.js";
 import adminRoutes from "./admin.routes.js";
+import notificationRoutes from "./notification.routes.js";
 
 const router = Router();
 
@@ -22,6 +23,7 @@ router.use("/bookings", bookingRoutes);
 router.use("/organizer", organizerRoutes);
 router.use("/categories", categoryRoutes);
 router.use("/wishlist", wishlistRoutes);
+router.use("/notifications", notificationRoutes);
 router.use("/admin/email-preview", emailPreviewRoutes); // adminRoutes se pehle
 router.use("/admin", adminRoutes);
 

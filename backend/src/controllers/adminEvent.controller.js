@@ -4,6 +4,7 @@ import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { logAudit } from "../services/audit.service.js";
+import { notify } from "../services/notification.service.js";
 import { processEventCancellation } from "../services/eventCancellation.service.js";
 
 const escapeRegex = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -66,6 +67,7 @@ export const approveEvent = asyncHandler(async (req, res) => {
     action: "event.approve", targetType: "event", targetId: event._id, targetLabel: event.title,
     before: { status: "pending_review" }, after: { status: "published" },
   });
+    await notify(event.owner._id, { type: "event.approved", title: "Event approved", body: event.title, link: "/organizer/events" });
   res.status(200).json(new ApiResponse(200, "Event approved and published", { event: serialize(await findEvent(event._id)) }));
 });
 
@@ -84,6 +86,7 @@ export const rejectEvent = asyncHandler(async (req, res) => {
     action: "event.reject", targetType: "event", targetId: event._id, targetLabel: event.title,
     before: { status: "pending_review" }, after: { status: "rejected" }, reason,
   });
+    await notify(event.owner._id, { type: "event.rejected", title: "Event rejected", body: `${event.title}: ${reason}`, link: "/organizer/events" });
   res.status(200).json(new ApiResponse(200, "Event rejected", { event: serialize(await findEvent(event._id)) }));
 });
 
@@ -106,6 +109,7 @@ export const takedownEvent = asyncHandler(async (req, res) => {
     action: "event.takedown", targetType: "event", targetId: event._id, targetLabel: event.title,
     before: { status: before }, after: { status: "cancelled" }, reason,
   });
+    await notify(event.owner._id, { type: "event.takedown", title: "Event taken down", body: `${event.title}: ${reason}`, link: "/organizer/events" });
   res.status(200).json(
     new ApiResponse(200, "Event taken down", { event: serialize(await findEvent(event._id)), affectedBookings: affected })
   );
