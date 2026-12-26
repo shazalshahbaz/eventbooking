@@ -5,6 +5,8 @@ import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, Menu, ShieldCheck, 
 import Button from "../ui/Button.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
+import MessagesLink from "./MessagesLink.jsx";
+import NotificationBell from "./NotificationBell.jsx";
 
 const pageLinks = [
   { to: "/", label: "Home" },
@@ -145,6 +147,12 @@ export default function Navbar() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+                    {isAuthenticated && (
+            <>
+              <MessagesLink />
+              <NotificationBell />
+            </>
+          )}
 
           {/* Auth ka pata chalne tak jagah khali rakhte hain (jhatka na lage) */}
           {loading ? (

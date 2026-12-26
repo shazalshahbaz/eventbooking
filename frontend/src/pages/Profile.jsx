@@ -4,6 +4,7 @@ import Container from "../components/ui/Container.jsx";
 import FormField from "../components/ui/FormField.jsx";
 import Button from "../components/ui/Button.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import PreferencesCard from "../components/profile/PreferencesCard.jsx";
 import { changePassword, updateProfile } from "../services/auth.service.js";
 import { fieldErrorsFromApi, rules, validate } from "../utils/validators.js";
 

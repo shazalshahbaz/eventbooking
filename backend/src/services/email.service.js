@@ -1,8 +1,9 @@
 import Booking from "../models/Booking.js";
 import Event from "../models/Event.js";
+import User from "../models/User.js";
 import { sendEmail } from "../utils/email.js";
-import { notify } from "./notification.service.js";
 import { bookingConfirmation, bookingCancelled, welcomeEmail, passwordReset } from "../utils/emailTemplates.js";
+import { notify } from "./notification.service.js";
 
 const EVENT_FIELDS = "title venue city startDate endDate";
 
@@ -15,6 +16,11 @@ const loadContext = async (bookingId) => {
     city: "",
   };
   return { booking, event };
+};
+
+const wantsEmail = async (userId) => {
+  const u = await User.findById(userId).select("preferences");
+  return u?.preferences?.emailNotifications !== false;
 };
 
 // Booking confirm hone par: ek hi baar (atomic claim), fail ho to claim wapas
@@ -31,14 +37,16 @@ export const sendBookingConfirmation = async (bookingId) => {
 
     const ctx = await loadContext(bookingId);
     if (!ctx) return;
+
     await notify(ctx.booking.user, {
       type: "booking.confirmed",
       title: "Booking confirmed",
       body: `${ctx.booking.quantity} x ${ctx.booking.ticketName} for ${ctx.event.title}`,
       link: `/booking/${ctx.booking._id}/confirmation`,
     });
-    const mail = bookingConfirmation(ctx);
-    await sendEmail({ to: ctx.booking.attendee.email, ...mail });
+
+    if (!(await wantsEmail(ctx.booking.user))) return;
+    await sendEmail({ to: ctx.booking.attendee.email, ...bookingConfirmation(ctx) });
   } catch (err) {
     console.error("Booking confirmation email failed:", err.message);
     if (claimed) {
@@ -60,14 +68,16 @@ export const sendBookingCancelled = async (bookingId, { byEvent = false } = {}) 
       if (pay === "refunded") refund = "refunded";
       else if (pay === "refund_failed" || pay === "succeeded") refund = "pending";
     }
-         await notify(booking.user, {
+
+    await notify(booking.user, {
       type: byEvent ? "event.cancelled" : "booking.cancelled",
       title: byEvent ? "Event cancelled" : "Booking cancelled",
       body: `${booking.eventTitle}${refund === "refunded" ? " - payment refunded" : ""}`,
       link: "/my-bookings",
     });
-    const mail = bookingCancelled({ ...ctx, byEvent, refund });
-    await sendEmail({ to: booking.attendee.email, ...mail });
+
+    if (!(await wantsEmail(booking.user))) return;
+    await sendEmail({ to: booking.attendee.email, ...bookingCancelled({ ...ctx, byEvent, refund }) });
   } catch (err) {
     console.error("Cancellation email failed:", err.message);
   }
@@ -81,6 +91,6 @@ export const sendWelcomeEmail = async (user) => {
   }
 };
 
-// Ye error upar bhejta hai: reset ka token fail par saaf hota hai (auth controller mein)
+// Security email hai: preference se nahi rukti. Error upar jata hai (reset token saaf hota hai)
 export const sendPasswordResetEmail = async ({ user, link, minutes }) =>
   sendEmail({ to: user.email, ...passwordReset({ user, link, minutes }) });

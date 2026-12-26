@@ -30,6 +30,9 @@ const userSchema = new mongoose.Schema(
     status: { type: String, enum: USER_STATUS, default: "active", index: true },
     suspendedReason: { type: String, default: "" },
     organizerVerified: { type: Boolean, default: false },
+    preferences: {
+      emailNotifications: { type: Boolean, default: true },
+    },
     refreshTokens: { type: [sessionSchema], default: [], select: false },
     passwordResetToken: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },

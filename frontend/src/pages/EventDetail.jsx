@@ -13,6 +13,7 @@ import TicketSelector from "../components/event-detail/TicketSelector.jsx";
 import RelatedEvents from "../components/event-detail/RelatedEvents.jsx";
 import EventDetailSkeleton from "../components/event-detail/EventDetailSkeleton.jsx";
 import useEvent from "../hooks/useEvent.js";
+import MessageOrganizer from "../components/events/MessageOrganizer.jsx";
 import ReviewsSection from "../components/reviews/ReviewsSection.jsx";
 
 export default function EventDetail() {
@@ -75,6 +76,10 @@ export default function EventDetail() {
             <OrganizerCard organizer={event.organizer} />
           </Reveal>
 
+          <Reveal>
+            <MessageOrganizer event={event} />
+          </Reveal>
+          
           {/* Yahan naya block */}
           <Reveal>
             <ReviewsSection eventId={event._id} />
